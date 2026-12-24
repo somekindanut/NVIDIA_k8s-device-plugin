@@ -125,10 +125,14 @@ func (l *library) load() (rerr error) {
 // close the underlying library and ensure that the global pointer to the
 // library is set to nil to ensure that subsequent calls to open will reinitialize it.
 // Multiple calls to an already closed nvml library will return without error.
-func (l *library) close() (rerr error) {
+func (l *library) close() error {
 	l.Lock()
 	defer l.Unlock()
 
+	return l.closeLocked()
+}
+
+func (l *library) closeLocked() (rerr error) {
 	defer func() { l.refcount.DecOnNoError(rerr) }()
 	if l.refcount != 1 {
 		return nil
@@ -164,6 +168,9 @@ var GetBlacklistDeviceInfoByIndex = GetExcludedDeviceInfoByIndex
 var nvmlDeviceGetGpuInstancePossiblePlacements = nvmlDeviceGetGpuInstancePossiblePlacements_v1
 var nvmlVgpuInstanceGetLicenseInfo = nvmlVgpuInstanceGetLicenseInfo_v1
 var nvmlDeviceGetDriverModel = nvmlDeviceGetDriverModel_v1
+
+var deviceGetGpuFabricInfo_v4 = deviceGetGpuFabricInfo_v4NotFound
+var deviceGetGpuFabricInfo_v5 = deviceGetGpuFabricInfo_v5NotFound
 
 // BlacklistDeviceInfo was replaced by ExcludedDeviceInfo
 type BlacklistDeviceInfo = ExcludedDeviceInfo
@@ -292,5 +299,13 @@ func (l *library) updateVersionedSymbols() {
 	err = l.dl.Lookup("nvmlDeviceGetDriverModel_v2")
 	if err == nil {
 		nvmlDeviceGetDriverModel = nvmlDeviceGetDriverModel_v2
+	}
+	err = l.dl.Lookup("nvmlDeviceGetGpuFabricInfo_v4")
+	if err == nil {
+		deviceGetGpuFabricInfo_v4 = nvmlDeviceGetGpuFabricInfo_v4
+	}
+	err = l.dl.Lookup("nvmlDeviceGetGpuFabricInfo_v5")
+	if err == nil {
+		deviceGetGpuFabricInfo_v5 = nvmlDeviceGetGpuFabricInfo_v5
 	}
 }
