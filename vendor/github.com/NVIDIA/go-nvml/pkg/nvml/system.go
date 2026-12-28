@@ -77,6 +77,9 @@ func (l *library) SystemGetTopologyGpuSet(cpuNumber int) ([]Device, Return) {
 	}
 	deviceArray := make([]nvmlDevice, count)
 	ret = nvmlSystemGetTopologyGpuSet(uint32(cpuNumber), &count, &deviceArray[0])
+	if ret == SUCCESS {
+		deviceArray = deviceArray[:count]
+	}
 	return convertSlice[nvmlDevice, Device](deviceArray), ret
 }
 
@@ -134,8 +137,17 @@ func (l *library) SystemGetConfComputeSettings() (SystemConfComputeSettings, Ret
 	return settings, ret
 }
 
+// nvml.SystemGetConfComputeSettings_v2()
+func (l *library) SystemGetConfComputeSettings_v2() (SystemConfComputeSettings_v2, Return) {
+	var settings SystemConfComputeSettings_v2
+	settings.Version = STRUCT_VERSION(settings, 2)
+	ret := nvmlSystemGetConfComputeSettings_v2(&settings)
+	return settings, ret
+}
+
 // nvml.SystemSetConfComputeKeyRotationThresholdInfo()
 func (l *library) SystemSetConfComputeKeyRotationThresholdInfo(keyRotationThresholdInfo ConfComputeSetKeyRotationThresholdInfo) Return {
+	keyRotationThresholdInfo.Version = STRUCT_VERSION(keyRotationThresholdInfo, 1)
 	return nvmlSystemSetConfComputeKeyRotationThresholdInfo(&keyRotationThresholdInfo)
 }
 
@@ -145,4 +157,9 @@ func (l *library) SystemGetDriverBranch() (SystemDriverBranchInfo, Return) {
 	branchInfo.Version = STRUCT_VERSION(branchInfo, 1)
 	ret := nvmlSystemGetDriverBranch(&branchInfo, SYSTEM_DRIVER_VERSION_BUFFER_SIZE)
 	return branchInfo, ret
+}
+
+func (l *library) SystemGetCPER_v1(cper *GetCPER_v1) Return {
+	ret := nvmlSystemGetCPER_v1(cper)
+	return ret
 }

@@ -22,7 +22,7 @@ type PciInfoExt_v1 struct {
 	PciSubSystemId uint32
 	BaseClass      uint32
 	SubClass       uint32
-	BusId          [32]uint8
+	BusId          [32]int8
 }
 
 type PciInfoExt struct {
@@ -34,17 +34,17 @@ type PciInfoExt struct {
 	PciSubSystemId uint32
 	BaseClass      uint32
 	SubClass       uint32
-	BusId          [32]uint8
+	BusId          [32]int8
 }
 
 type PciInfo struct {
-	BusIdLegacy    [16]uint8
+	BusIdLegacy    [16]int8
 	Domain         uint32
 	Bus            uint32
 	Device         uint32
 	PciDeviceId    uint32
 	PciSubSystemId uint32
-	BusId          [32]uint8
+	BusId          [32]int8
 }
 
 type EccErrorCounts struct {
@@ -71,6 +71,19 @@ type Memory_v2 struct {
 	Reserved uint64
 	Free     uint64
 	Used     uint64
+}
+
+type SetMemoryLimits_v1 struct {
+	NameSpace *int8
+	SoftLimit uint64
+	HardLimit uint64
+}
+
+type GetMemoryLimits_v1 struct {
+	NameSpace   *int8
+	SoftLimit   uint64
+	HardLimit   uint64
+	CurrentUsed uint64
 }
 
 type BAR1Memory struct {
@@ -158,6 +171,10 @@ type RepairStatus struct {
 	BTpcRepairPending     uint32
 }
 
+type UnrepairableMemoryStatus_v1 struct {
+	BUnrepairableMemory uint32
+}
+
 type RowRemapperHistogramValues struct {
 	Max     uint32
 	High    uint32
@@ -195,9 +212,17 @@ type ViolationTime struct {
 	ViolationTime uint64
 }
 
+type GpuThermalSettingsSensor struct {
+	Controller     int32
+	DefaultMinTemp int32
+	DefaultMaxTemp int32
+	CurrentTemp    int32
+	Target         int32
+}
+
 type GpuThermalSettings struct {
 	Count  uint32
-	Sensor [3]_Ctype_struct___28
+	Sensor [3]GpuThermalSettingsSensor
 }
 
 type CoolerInfo_v1 struct {
@@ -240,6 +265,99 @@ type Pdi_v1 struct {
 type Pdi struct {
 	Version uint32
 	Value   uint64
+}
+
+type PmgrPwrTuple struct {
+	PwrmW uint32
+}
+
+type RailMetrics struct {
+	FreqkHz uint32
+	UtilPct uint64
+}
+
+type CoreRailMetrics struct {
+	Rails [2]RailMetrics
+}
+
+type PwrModelMetricsDlppm1xPerf struct {
+	Perfms uint32
+}
+
+type PwrModelMetricsDlppm1x struct {
+	BValid      uint8
+	CoreRail    CoreRailMetrics
+	FbRail      RailMetrics
+	TgpPwrTuple PmgrPwrTuple
+	PerfMetrics PwrModelMetricsDlppm1xPerf
+}
+
+type PwrModelMetricsDlppm1xDramclkEstimates struct {
+	EstimatedMetrics    [8]PwrModelMetricsDlppm1x
+	NumEstimatedMetrics uint8
+	Pad_cgo_0           [7]byte
+}
+
+type ObservedMetrics struct {
+	InitialDramclkEst [3]PwrModelMetricsDlppm1xDramclkEstimates
+	BValid            uint8
+	CoreRail          CoreRailMetrics
+	FbRail            RailMetrics
+	TgpPwrTuple       PmgrPwrTuple
+	PerfMetrics       PwrModelMetricsDlppm1xPerf
+}
+
+type PerfMetricsDlppc2xSample struct {
+	ObservedMetrics ObservedMetrics
+}
+
+type PwrModelMetricsSamplePfpp1x struct {
+	FreqkHz     [16]uint32
+	EstTgpPwrmW uint32
+}
+
+type PwrModelOperatingPointPfpp1x struct {
+	FreqkHz uint32
+	PwrmW   uint32
+}
+
+type PwrModelMetricsPfpp1x struct {
+	NumVfPoints         uint8
+	EstimatedMetrics    [32]PwrModelMetricsSamplePfpp1x
+	BValid              uint8
+	MaxPerfPerWattPoint PwrModelOperatingPointPfpp1x
+	FmaxAtVmaxPoint     PwrModelOperatingPointPfpp1x
+	TgpHeadroommW       uint32
+}
+
+type PerfMetricsPfpp1xSample struct {
+	EstimatedMetrics PwrModelMetricsPfpp1x
+}
+
+type PerfMetricControllerSample struct {
+	ControllerType uint32
+	Pad_cgo_0      [4]byte
+	Data           [2208]byte
+}
+
+type PerfMetricsSample struct {
+	NumControllerData uint8
+	Pad_cgo_0         [7]byte
+	ControllerData    [4]PerfMetricControllerSample
+}
+
+type PerfMetricsSamples_v1 struct {
+	NumSamples uint32
+	Pad_cgo_0  [4]byte
+	Samples    [13]PerfMetricsSample
+}
+
+type BBXTimeData_v1 struct {
+	TimeRun uint32
+}
+
+type GpuUptime_v1 struct {
+	Uptime uint32
 }
 
 type DramEncryptionInfo_v1 struct {
@@ -305,22 +423,22 @@ type FanSpeedInfo struct {
 
 type DevicePerfModes_v1 struct {
 	Version uint32
-	Str     [2048]uint8
+	Str     [2048]int8
 }
 
 type DevicePerfModes struct {
 	Version uint32
-	Str     [2048]uint8
+	Str     [2048]int8
 }
 
 type DeviceCurrentClockFreqs_v1 struct {
 	Version uint32
-	Str     [2048]uint8
+	Str     [2048]int8
 }
 
 type DeviceCurrentClockFreqs struct {
 	Version uint32
-	Str     [2048]uint8
+	Str     [2048]int8
 }
 
 type DevicePowerMizerModes_v1 struct {
@@ -434,6 +552,10 @@ type PlatformInfo struct {
 	Pad_cgo_0           [3]byte
 }
 
+type Hostname_v1 struct {
+	Value [64]int8
+}
+
 type EccSramUniqueUncorrectedErrorEntry_v1 struct {
 	Unit        uint32
 	Location    uint32
@@ -456,6 +578,20 @@ type EccSramUniqueUncorrectedErrorCounts struct {
 	Entries    *EccSramUniqueUncorrectedErrorEntry_v1
 }
 
+type RemappedRowsInfo_v2 struct {
+	CorrActiveRemaps   uint32
+	CorrInactiveRemaps uint32
+	UncActiveRemaps    uint32
+	UncInactiveRemaps  uint32
+	BPending           uint32
+	BFailureOccurred   uint32
+}
+
+type RusdSettings_v1 struct {
+	Version  uint32
+	PollMask uint64
+}
+
 type DeviceArchitecture uint32
 
 type BusType uint32
@@ -464,9 +600,16 @@ type FanControlPolicy uint32
 
 type PowerSource uint32
 
+type GpuDynamicPstatesInfoUtilization struct {
+	BIsPresent   uint32
+	Percentage   uint32
+	IncThreshold uint32
+	DecThreshold uint32
+}
+
 type GpuDynamicPstatesInfo struct {
 	Flags       uint32
-	Utilization [8]_Ctype_struct___23
+	Utilization [8]GpuDynamicPstatesInfoUtilization
 }
 
 type PowerScopeType byte
@@ -475,6 +618,14 @@ type PowerValue_v2 struct {
 	Version      uint32
 	PowerScope   uint8
 	PowerValueMw uint32
+}
+
+type AdaptiveTgpModeInfo_v1 struct {
+	InBandEnableRequest   uint32
+	FeatureAllowedByAdmin uint32
+	AdminOverrideEnabled  uint32
+	EnablementStatus      uint32
+	AdjustedLimitMw       uint32
 }
 
 type nvmlVgpuTypeId uint32
@@ -576,7 +727,7 @@ type VgpuInstancesUtilizationInfo struct {
 type VgpuProcessUtilizationSample struct {
 	VgpuInstance uint32
 	Pid          uint32
-	ProcessName  [64]uint8
+	ProcessName  [64]int8
 	TimeStamp    uint64
 	SmUtil       uint32
 	MemUtil      uint32
@@ -585,7 +736,7 @@ type VgpuProcessUtilizationSample struct {
 }
 
 type VgpuProcessUtilizationInfo_v1 struct {
-	ProcessName  [64]uint8
+	ProcessName  [64]int8
 	TimeStamp    uint64
 	VgpuInstance uint32
 	Pid          uint32
@@ -621,6 +772,15 @@ type VgpuRuntimeState struct {
 	Size    uint64
 }
 
+type VgpuSchedulerParamsVgpuSchedDataWithARR struct {
+	AvgFactor uint32
+	Timeslice uint32
+}
+
+type VgpuSchedulerParamsVgpuSchedData struct {
+	Timeslice uint32
+}
+
 const sizeofVgpuSchedulerParams = unsafe.Sizeof([8]byte{})
 
 type VgpuSchedulerParams [sizeofVgpuSchedulerParams]byte
@@ -647,6 +807,15 @@ type VgpuSchedulerGetState struct {
 	SchedulerPolicy uint32
 	ArrMode         uint32
 	SchedulerParams [8]byte
+}
+
+type VgpuSchedulerSetParamsVgpuSchedDataWithARR struct {
+	AvgFactor uint32
+	Frequency uint32
+}
+
+type VgpuSchedulerSetParamsVgpuSchedData struct {
+	Timeslice uint32
 }
 
 const sizeofVgpuSchedulerSetParams = unsafe.Sizeof([8]byte{})
@@ -701,8 +870,8 @@ type GridLicenseExpiry struct {
 type GridLicensableFeature struct {
 	FeatureCode    uint32
 	FeatureState   uint32
-	LicenseInfo    [128]uint8
-	ProductName    [128]uint8
+	LicenseInfo    [128]int8
+	ProductName    [128]int8
 	FeatureEnabled uint32
 	LicenseExpiry  GridLicenseExpiry
 }
@@ -819,6 +988,40 @@ type VgpuCreatablePlacementInfo struct {
 	Pad_cgo_0     [4]byte
 }
 
+type VgpuSchedulerStateInfo_v2 struct {
+	EngineId        uint32
+	SchedulerPolicy uint32
+	AvgFactor       uint32
+	Timeslice       uint32
+}
+
+type VgpuSchedulerLogEntry_v2 struct {
+	Timestamp                uint64
+	TimeRunTotal             uint64
+	TimeRun                  uint64
+	SwRunlistId              uint32
+	TargetTimeSlice          uint64
+	CumulativePreemptionTime uint64
+	Weight                   uint32
+	Pad_cgo_0                [4]byte
+}
+
+type VgpuSchedulerLogInfo_v2 struct {
+	EngineId        uint32
+	SchedulerPolicy uint32
+	AvgFactor       uint32
+	Timeslice       uint32
+	EntriesCount    uint32
+	LogEntries      [200]VgpuSchedulerLogEntry_v2
+}
+
+type VgpuSchedulerState_v2 struct {
+	EngineId        uint32
+	SchedulerPolicy uint32
+	AvgFactor       uint32
+	Frequency       uint32
+}
+
 type NvLinkPowerThres struct {
 	LowPwrThreshold uint32
 }
@@ -839,23 +1042,23 @@ type nvmlUnit struct {
 
 type HwbcEntry struct {
 	HwbcId          uint32
-	FirmwareVersion [32]uint8
+	FirmwareVersion [32]int8
 }
 
 type LedState struct {
-	Cause [256]uint8
+	Cause [256]int8
 	Color uint32
 }
 
 type UnitInfo struct {
-	Name            [96]uint8
-	Id              [96]uint8
-	Serial          [96]uint8
-	FirmwareVersion [96]uint8
+	Name            [96]int8
+	Id              [96]int8
+	Serial          [96]int8
+	FirmwareVersion [96]int8
 }
 
 type PSUInfo struct {
-	State   [256]uint8
+	State   [256]int8
 	Current uint32
 	Voltage uint32
 	Power   uint32
@@ -881,6 +1084,30 @@ type nvmlEventData struct {
 	EventData         uint64
 	GpuInstanceId     uint32
 	ComputeInstanceId uint32
+}
+
+type GetContextCount_v1 struct {
+	Count uint32
+}
+
+type GetContextInfo_v1 struct {
+	Index                              uint32
+	NvmlGpuOperationalEventContextType uint32
+	SourceEventContextType             uint32
+	DataSize                           uint32
+	DataFormatVersion                  uint16
+	Pad_cgo_0                          [2]byte
+}
+
+type GetContextData_v1 struct {
+	Data     *byte
+	Index    uint32
+	DataSize uint32
+}
+
+type GetGpuOperationalEventContextLegacyXid_v1 struct {
+	Index   uint32
+	XidCode uint32
 }
 
 type SystemEventSet struct {
@@ -953,6 +1180,19 @@ type AccountingStats struct {
 	Reserved          [5]uint32
 }
 
+type AccountingStats_v2 struct {
+	Pid               uint32
+	IsRunning         uint32
+	GpuUtilization    uint32
+	MemoryUtilization uint32
+	MaxMemoryUsage    uint64
+	SampleCount       uint32
+	SumGpuUtil        uint64
+	SumFbUtil         uint64
+	Time              uint64
+	StartTime         uint64
+}
+
 type EncoderSessionInfo struct {
 	SessionId      uint32
 	Pid            uint32
@@ -1010,6 +1250,15 @@ type SystemConfComputeSettings struct {
 	CcFeature    uint32
 	DevToolsMode uint32
 	MultiGpuMode uint32
+}
+
+type SystemConfComputeSettings_v2 struct {
+	Version      uint32
+	Environment  uint32
+	CcFeature    uint32
+	DevToolsMode uint32
+	MultiGpuMode uint32
+	TdispState   uint32
 }
 
 type ConfComputeMemSizeInfo struct {
@@ -1094,14 +1343,91 @@ type GpuFabricInfoV struct {
 	Pad_cgo_0     [3]byte
 }
 
+type GpuFabricClique_v1 struct {
+	Type uint8
+	Id   uint32
+}
+
+type GpuFabricInfo_v4 struct {
+	ClusterUuid   [16]uint8
+	Status        uint32
+	Cliques       [64]GpuFabricClique_v1
+	NumCliques    uint32
+	State         uint8
+	HealthMask    uint32
+	HealthSummary uint8
+	Pad_cgo_0     [3]byte
+}
+
+type GpuFabricInfo_v5 struct {
+	ClusterUuid   [16]uint8
+	Status        uint32
+	Cliques       [64]GpuFabricClique_v1
+	NumCliques    uint32
+	State         uint8
+	HealthMask    uint32
+	HealthSummary uint8
+	FabricCaps    uint64
+}
+
+type GpuOperationalEventConfig_v1 struct {
+	Uuid        [96]int8
+	MinLogLevel uint32
+	MinSeverity uint32
+}
+
+type EventSetWaitData_v3 struct {
+	TimeoutMs         uint32
+	DataType          uint32
+	Uuid              [96]int8
+	SourceModule      [16]int8
+	EventType         uint64
+	EventData         uint64
+	GroupCursor       uint64
+	InstanceId        uint64
+	TimestampUsec     uint64
+	TraceId           uint64
+	GpuInstanceId     uint32
+	ComputeInstanceId uint32
+	Severity          uint32
+	CategoryId        uint32
+	ModuleEventCode   uint32
+	Scope             uint32
+	Originator        uint32
+	ModuleInstance    uint32
+	ChipletId         uint32
+	LogLevel          uint32
+	Attributes        uint32
+	GroupCperSize     uint32
+	GroupAttributes   uint32
+	GroupSize         uint8
+	GroupIndex        uint8
+	Pad_cgo_0         [2]byte
+}
+
+type CPERCursorHandle uint64
+
+type CPERCursor_v1 struct {
+	CperTypeMask uint32
+	Uuid         [80]int8
+	Handle       uint64
+}
+
+type GetCPER_v1 struct {
+	Cursor     CPERCursor_v1
+	Buffer     *uint8
+	BufferSize uint32
+	Pad_cgo_0  [4]byte
+}
+
 type SystemDriverBranchInfo_v1 struct {
 	Version uint32
-	Branch  [80]uint8
+	Branch  [80]int8
 }
 
 type SystemDriverBranchInfo struct {
 	Version uint32
-	Branch  [80]uint8
+	Branch  [80]int8
 }
 
 type AffinityScope uint32
@@ -1158,6 +1484,12 @@ type NvlinkSetBwMode struct {
 	Pad_cgo_0 [3]byte
 }
 
+type NvlinkSetBwModeAsync_v1 struct {
+	BSetBest           uint32
+	BwMode             uint32
+	AsyncPollTimeoutMs uint32
+}
+
 type NvLinkInfo_v1 struct {
 	Version       uint32
 	IsNvleEnabled uint32
@@ -1187,6 +1519,55 @@ type NvLinkInfo struct {
 	FirmwareInfo  NvlinkFirmwareInfo
 }
 
+type NvLinkInfo_v3 struct {
+	IsNvleEnabled uint32
+	FirmwareInfo  NvlinkFirmwareInfo
+	IsNvleReady   uint32
+}
+
+type NvlinkTelemetrySample_v1 struct {
+	LinkId      uint32
+	SampleType  uint32
+	SampleCount uint32
+	Samples     *uint64
+	NvmlReturn  uint32
+	Pad_cgo_0   [4]byte
+}
+
+type NvlinkTelemetrySamples_v1 struct {
+	TelemetryCount   uint32
+	TelemetrySamples *NvlinkTelemetrySample_v1
+}
+
+type NvlinkGetRemapTableInfo_v1 struct {
+	Alid            uint32
+	FlaRemapTabAddr [4096]uint32
+	GpaRemapTabAddr [4096]uint32
+	RemapTabSize    uint32
+}
+
+type NvlinkSetNvleReady_v1 struct {
+	BNvleReady uint8
+}
+
+type NvlinkLockRemapTable_v1 struct {
+	BRemapTableLocked       uint8
+	BRemapTableLockDisabled uint8
+}
+
+type NvlinkNvlePrivateInfo_v1 struct {
+	Data [256]uint8
+	Size uint32
+}
+
+type NvlinkSetupNvleEncryptionKey_v1 struct {
+	NvleKey                  [32]uint8
+	LocalGpuAlid             uint32
+	RemoteGpuAlid            uint32
+	LocalGpuNvlePrivateInfo  NvlinkNvlePrivateInfo_v1
+	RemoteGpuNvlePrivateInfo NvlinkNvlePrivateInfo_v1
+}
+
 type VgpuVersion struct {
 	MinVersion uint32
 	MaxVersion uint32
@@ -1196,24 +1577,24 @@ type nvmlVgpuMetadata struct {
 	Version                uint32
 	Revision               uint32
 	GuestInfoState         uint32
-	GuestDriverVersion     [80]uint8
-	HostDriverVersion      [80]uint8
+	GuestDriverVersion     [80]int8
+	HostDriverVersion      [80]int8
 	Reserved               [6]uint32
 	VgpuVirtualizationCaps uint32
 	GuestVgpuVersion       uint32
 	OpaqueDataSize         uint32
-	OpaqueData             [4]uint8
+	OpaqueData             [4]int8
 }
 
 type nvmlVgpuPgpuMetadata struct {
 	Version                uint32
 	Revision               uint32
-	HostDriverVersion      [80]uint8
+	HostDriverVersion      [80]int8
 	PgpuVirtualizationCaps uint32
 	Reserved               [5]uint32
 	HostSupportedVgpuRange VgpuVersion
 	OpaqueDataSize         uint32
-	OpaqueData             [4]uint8
+	OpaqueData             [4]int8
 }
 
 type VgpuPgpuCompatibility struct {
@@ -1223,13 +1604,34 @@ type VgpuPgpuCompatibility struct {
 
 type ExcludedDeviceInfo struct {
 	PciInfo PciInfo
-	Uuid    [80]uint8
+	Uuid    [80]int8
 }
 
 type PRMTLV_v1 struct {
 	DataSize uint32
 	Status   uint32
 	InData   [496]uint8
+}
+
+type PRMCounterInput_v1 struct {
+	LocalPort uint32
+}
+
+type PRMCounterValue_v1 struct {
+	Status      uint32
+	OutputType  uint32
+	OutputValue [8]byte
+}
+
+type PRMCounter_v1 struct {
+	CounterId    uint32
+	InData       PRMCounterInput_v1
+	CounterValue PRMCounterValue_v1
+}
+
+type PRMCounterList_v1 struct {
+	NumCounters uint32
+	Counters    *PRMCounter_v1
 }
 
 type GpuInstancePlacement struct {
@@ -1264,7 +1666,7 @@ type GpuInstanceProfileInfo_v2 struct {
 	JpegCount           uint32
 	OfaCount            uint32
 	MemorySizeMB        uint64
-	Name                [96]uint8
+	Name                [96]int8
 }
 
 type GpuInstanceProfileInfo_v3 struct {
@@ -1279,7 +1681,7 @@ type GpuInstanceProfileInfo_v3 struct {
 	JpegCount           uint32
 	OfaCount            uint32
 	MemorySizeMB        uint64
-	Name                [96]uint8
+	Name                [96]int8
 	Capabilities        uint32
 	Pad_cgo_0           [4]byte
 }
@@ -1319,7 +1721,7 @@ type ComputeInstanceProfileInfo_v2 struct {
 	SharedEncoderCount    uint32
 	SharedJpegCount       uint32
 	SharedOfaCount        uint32
-	Name                  [96]uint8
+	Name                  [96]int8
 }
 
 type ComputeInstanceProfileInfo_v3 struct {
@@ -1333,7 +1735,7 @@ type ComputeInstanceProfileInfo_v3 struct {
 	SharedEncoderCount    uint32
 	SharedJpegCount       uint32
 	SharedOfaCount        uint32
-	Name                  [96]uint8
+	Name                  [96]int8
 	Capabilities          uint32
 }
 
@@ -1353,11 +1755,17 @@ type nvmlGpmSample struct {
 	Handle *_Ctype_struct_nvmlGpmSample_st
 }
 
+type GpmMetricMetricInfo struct {
+	ShortName *int8
+	LongName  *int8
+	Unit      *int8
+}
+
 type GpmMetric struct {
 	MetricId   uint32
 	NvmlReturn uint32
 	Value      float64
-	MetricInfo _Ctype_struct___19
+	MetricInfo GpmMetricMetricInfo
 }
 
 type nvmlGpmMetricsGetType struct {
@@ -1365,7 +1773,7 @@ type nvmlGpmMetricsGetType struct {
 	NumMetrics uint32
 	Sample1    nvmlGpmSample
 	Sample2    nvmlGpmSample
-	Metrics    [210]GpmMetric
+	Metrics    [477]GpmMetric
 }
 
 type GpmSupport struct {
@@ -1437,6 +1845,11 @@ type WorkloadPowerProfileRequestedProfiles struct {
 	RequestedProfilesMask Mask255
 }
 
+type WorkloadPowerProfileUpdateProfiles_v1 struct {
+	Operation          uint32
+	UpdateProfilesMask Mask255
+}
+
 type PowerSmoothingProfile_v1 struct {
 	Version   uint32
 	ProfileId uint32
@@ -1459,4 +1872,16 @@ type PowerSmoothingState_v1 struct {
 type PowerSmoothingState struct {
 	Version uint32
 	State   uint32
+}
+
+type EccBankRemapperHistogram_v1 struct {
+	MaxSpareGroupCount uint32
+	NoSpareGroupCount  uint32
+}
+
+type EccBankRemapperStatus_v1 struct {
+	ActiveRemappings   uint32
+	InactiveRemappings uint32
+	BPending           uint32
+	Histogram          EccBankRemapperHistogram_v1
 }
